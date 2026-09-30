@@ -16,7 +16,7 @@
             <default>8</default>
         </entry>
         <entry name="MaximizedGap" type="Int">
-            <default>8</default>
+            <default>0</default>
         </entry>
         <entry name="GapFullScreen" type="Bool">
             <default>false</default>

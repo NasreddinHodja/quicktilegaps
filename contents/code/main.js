@@ -7,7 +7,7 @@ const MaximizeFull = 3; // MaximizeVertical | MaximizeHorizontal
 
 let innerGap = 8;
 let outerGap = 8;
-let maximizedGap = 8;
+let maximizedGap = 0;
 let gapFullScreen = false;
 
 function gapSetting(key, fallback) {
@@ -26,7 +26,7 @@ function boolSetting(key, fallback) {
 function loadConfig() {
     innerGap = gapSetting("InnerGap", 8);
     outerGap = gapSetting("OuterGap", 8);
-    maximizedGap = gapSetting("MaximizedGap", 8);
+    maximizedGap = gapSetting("MaximizedGap", 0);
     gapFullScreen = boolSetting("GapFullScreen", false);
 }
 

@@ -7,7 +7,7 @@ A KWin script that puts gaps around windows placed by Plasma's ordinary quick ti
 
 [[file:screenshots/smallgaps.png]]
 
-Maximized windows get their own gap, which can be turned off on its own.
+Maximized windows can optionally get their own gap, set separately and off by default.
 
 [[file:screenshots/maximized.png]]
 
@@ -27,7 +27,7 @@ System Settings → Window Management → KWin Scripts → Quick Tile Gaps → c
 |--------------------------+---------+------------------------------------------------------------------|
 | Between tiled windows    |    8 px | Total space between two tiled windows sitting next to each other |
 | Around tiled windows     |    8 px | Space between a tiled window and the work area edge              |
-| Around maximized windows |    8 px | Space on all four sides of a maximized window, 0 to disable      |
+| Around maximized windows |    0 px | Space on all four sides of a maximized window, 0 to disable      |
 | Fullscreen windows       |     off | Keep gaps: the maximized gap instead of the whole screen         |
 
 By default a fullscreen window covers the whole screen, gaps and all, and gets its gaps back when it leaves fullscreen. "Keep gaps" makes fullscreen look like a gapped maximized window instead. A window kept off the screen edges this way cannot be scanned out directly, which costs power and latency in video and games, and a client that assumes a fullscreen window matches the screen size can lay itself out wrongly.
