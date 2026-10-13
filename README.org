@@ -74,12 +74,9 @@ Only tested on Wayland.
 
 * How it works
 
-Every managed window is watched for =tileChanged=, =maximizedChanged=, =fullScreenChanged= and =frameGeometryChanged=. When one of those fires, the script asks KWin where the window *should* be, which is =tile.absoluteGeometry= for a tiled window or the maximize area for a maximized one, insets that rect, and writes it back.
+For quick-tiled windows the script sets the =QuickRootTile='s padding to the inner gap, so KWin itself places and resizes them with half the gap on shared edges and the whole of it on the work area boundary. When the outer gap differs, the script moves the boundary edges to it, after an interactive resize finishes rather than on every step of it.
 
-Two details do most of the work:
-
-+ A window is only gapped when its frame still matches that rect exactly. Once inset it no longer matches, which is what keeps =frameGeometryChanged= from feeding back into itself, and it is also why a window you have resized by hand is left alone.
-+ Tile geometry is derived from the same =clientArea(MaximizeArea)= rect the script compares against, so whether a tile edge lies on the work area boundary is an exact comparison. Any other edge is treated as shared with a neighbour and gets half the inner gap.
+Every managed window is watched for =tileChanged=, =maximizedChanged=, =fullScreenChanged= and =frameGeometryChanged=. When one of those fires, the script works out where KWin put the window (the padded tile rect, or the maximize area for a maximized window), insets that rect, and writes it back. A window is only gapped when its frame still matches where KWin put it, so a window you have moved by hand is left alone.
 
 KWin resizes a window's frame to the fullscreen rect before it flips the fullscreen flag, so a gap for the tiled or maximized state underneath can land first. The script corrects that on =fullScreenChanged=: it writes the fullscreen rect back, or applies the maximized gap when "Keep gaps" is on. While a window is fullscreen and "Keep gaps" is off, it is skipped entirely.
 
