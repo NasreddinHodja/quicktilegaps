@@ -9,6 +9,7 @@ let innerGap = 8;
 let outerGap = 8;
 let maximizedGap = 0;
 let gapFullScreen = false;
+let keepPanelsFloating = false;
 let interactive = false;
 
 function gapSetting(key, fallback) {
@@ -29,6 +30,7 @@ function loadConfig() {
     outerGap = gapSetting("OuterGap", 8);
     maximizedGap = gapSetting("MaximizedGap", 0);
     gapFullScreen = boolSetting("GapFullScreen", false);
+    keepPanelsFloating = boolSetting("KeepPanelsFloating", false);
 }
 
 function sameRect(a, b) {
@@ -82,6 +84,47 @@ function fullScreenArea(window) {
     return workspace.clientArea(KWin.FullScreenArea, window);
 }
 
+// A floating panel reserves only its thickness, but Plasma unfloats it when a
+// window meets its whole rect, floating margins included, moved 1 px in from
+// the screen edge (Panel.qml regionGeometry, PanelView::geometryByDistance).
+// Returns, per side of area, how far in a frame must start to stay clear.
+function panelClearance(window, area, base) {
+    const screen = workspace.clientArea(KWin.ScreenArea, window);
+    const screenRight = screen.x + screen.width;
+    const screenBottom = screen.y + screen.height;
+    const areaRight = area.x + area.width;
+    const areaBottom = area.y + area.height;
+    const need = [0, 0, 0, 0];
+    workspace.windowList().forEach(function (dock) {
+        if (!dock.dock || dock.output !== window.output) {
+            return;
+        }
+        const d = dock.frameGeometry;
+        const dRight = d.x + d.width;
+        const dBottom = d.y + d.height;
+        if (d.width >= d.height) {
+            if (d.x >= base.x + base.width || dRight <= base.x) {
+                return;
+            }
+            if (d.y <= screen.y && area.y > screen.y) {
+                need[1] = Math.max(need[1], dBottom + 1 - area.y);
+            } else if (dBottom >= screenBottom && areaBottom < screenBottom) {
+                need[3] = Math.max(need[3], areaBottom - d.y + 1);
+            }
+        } else {
+            if (d.y >= base.y + base.height || dBottom <= base.y) {
+                return;
+            }
+            if (d.x <= screen.x && area.x > screen.x) {
+                need[0] = Math.max(need[0], dRight + 1 - area.x);
+            } else if (dRight >= screenRight && areaRight < screenRight) {
+                need[2] = Math.max(need[2], areaRight - d.x + 1);
+            }
+        }
+    });
+    return need;
+}
+
 function applyGap(window, force) {
     if (window.fullScreen && !gapFullScreen) {
         return;
@@ -95,6 +138,7 @@ function applyGap(window, force) {
     let base;
     let margins;
     let placement;
+    let boundary = [true, true, true, true];
 
     if (window.fullScreen) {
         base = area;
@@ -123,6 +167,7 @@ function applyGap(window, force) {
             onTop ? innerGap : half,
             onRight ? innerGap : half,
             onBottom ? innerGap : half);
+        boundary = [onLeft, onTop, onRight, onBottom];
         margins = [
             onLeft ? outerGap : half,
             onTop ? outerGap : half,
@@ -135,6 +180,15 @@ function applyGap(window, force) {
         placement = base;
     } else {
         return;
+    }
+
+    if (keepPanelsFloating) {
+        const need = panelClearance(window, area, base);
+        for (let i = 0; i < 4; i++) {
+            if (boundary[i] && margins[i] > 0) {
+                margins[i] = Math.max(margins[i], need[i]);
+            }
+        }
     }
 
     const frame = inset(base, margins[0], margins[1], margins[2], margins[3]);

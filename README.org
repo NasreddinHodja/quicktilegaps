@@ -29,8 +29,11 @@ System Settings → Window Management → KWin Scripts → Quick Tile Gaps → c
 | Around tiled windows     |    8 px | Space between a tiled window and the work area edge              |
 | Around maximized windows |    0 px | Space on all four sides of a maximized window, 0 to disable      |
 | Fullscreen windows       |     off | Keep gaps: the maximized gap instead of the whole screen         |
+| Floating panels          |     off | Keep them floating: widen the gap on the panel side just enough  |
 
 By default a fullscreen window covers the whole screen, gaps and all, and gets its gaps back when it leaves fullscreen. "Keep gaps" makes fullscreen look like a gapped maximized window instead. A window kept off the screen edges this way cannot be scanned out directly, which costs power and latency in video and games, and a client that assumes a fullscreen window matches the screen size can lay itself out wrongly.
+
+A floating panel reserves only its own thickness, so its floating margins sit inside the work area, and Plasma unfloats it as soon as a window reaches into them. "Keep them floating" pushes the panel side of a maximized window, or the outer edge of a tile, past that zone, which is the panel's floating margins plus one pixel. Sides whose gap is 0 are left alone, so with "Around maximized windows" at 0 a maximized window still unfloats the panel as usual.
 
 Inner and outer are separate because they are visually different distances. A single value makes the channel between two windows read heavier than the margin at the screen edge, or the other way around, depending on which one you tune for.
 
@@ -46,7 +49,7 @@ Inner and outer are separate because they are visually different distances. A si
 
 "Between tiled windows" is the *total* gap, so each window gives up half of it on a shared edge. Set it equal to your tile editor padding to make quick tiling and custom layouts look identical; the tile editor uses the same half-on-shared-edges rule.
 
-Settings are stored in =~/.config/kwinrc= under =[Script-quicktilegaps]=, as =InnerGap=, =OuterGap=, =MaximizedGap= and =GapFullScreen=, if you would rather keep them in your dotfiles.
+Settings are stored in =~/.config/kwinrc= under =[Script-quicktilegaps]=, as =InnerGap=, =OuterGap=, =MaximizedGap=, =GapFullScreen= and =KeepPanelsFloating=, if you would rather keep them in your dotfiles.
 
 * Install
 
