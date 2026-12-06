@@ -117,7 +117,7 @@ function applyGap(window, force) {
         const onRight = rel.x + rel.width >= 1;
         const onBottom = rel.y + rel.height >= 1;
         const half = innerGap / 2;
-        base = intersect(tile.absoluteGeometry, window.output.geometry);
+        base = intersect(tile.absoluteGeometry, area);
         placement = inset(base,
             onLeft ? innerGap : half,
             onTop ? innerGap : half,
